@@ -26,6 +26,7 @@ jobs:
 
           ffmpeg -f x11grab -s 1280x720 -r 30 -i :99.0 \
             -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 \
+            -vf "zoompan=z='1.08+0.04*sin(t*0.25)':x='(iw-iw/zoom)*(0.5+0.4*sin(t*0.18))':y='(ih-ih/zoom)*(0.5+0.35*cos(t*0.15))':d=1:s=1280x720:fps=30" \
             -c:v libx264 -preset veryfast -b:v 2500k -maxrate 2500k -bufsize 5000k \
             -pix_fmt yuv420p -g 60 -c:a aac -b:a 128k \
             -f flv "rtmp://a.rtmp.youtube.com/live2/$STREAM_KEY"
