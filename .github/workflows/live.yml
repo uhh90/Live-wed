@@ -1,0 +1,31 @@
+name: Live Web 24/7
+
+on:
+  workflow_dispatch:
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Cai cong cu
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb ffmpeg chromium-browser
+
+      - name: Phat len YouTube
+        env:
+          STREAM_KEY: ${{ secrets.YT_KEY }}
+        run: |
+          Xvfb :99 -screen 0 1280x720x24 &
+          export DISPLAY=:99
+          sleep 2
+
+          chromium-browser --no-sandbox --disable-gpu --kiosk "https://lcedit.com/top50/index.html?code=1224f340-d556-123c-8ad9-2f12d96af37f" &
+          sleep 8
+
+          ffmpeg -f x11grab -s 1280x720 -r 30 -i :99.0 \
+            -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 \
+            -c:v libx264 -preset veryfast -b:v 2500k -maxrate 2500k -bufsize 5000k \
+            -pix_fmt yuv420p -g 60 -c:a aac -b:a 128k \
+            -f flv "rtmp://a.rtmp.youtube.com/live2/$STREAM_KEY"
